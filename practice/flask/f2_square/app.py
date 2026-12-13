@@ -1,16 +1,4 @@
-"""
-🟡 MEDIUM · Exercise F2: Square of a number
-Task: visiting /square/7 shows "7 × 7 = 49". Any number should work: /square/12 shows 144.
 
-There is NO solution for this one: you write it. The starter code below already runs:
-the home page works, but its link gives "404 Not Found" until you finish TODO 1 and 2.
-
-Run it (terminal in the practice/flask/f2_square folder):
-    python app.py
-Then open http://127.0.0.1:8000 . Save the file and refresh the browser after each TODO.
-
-Stuck? Ask your AI tutor: "I'm on TODO 1 of practice F2. Give me one hint, not the answer."
-"""
 from flask import Flask
 
 app = Flask(__name__)
@@ -28,7 +16,9 @@ def home():
 # TODO 2: right below the route, write the function: def square(n):
 #   Hint: return an f-string, for example f"<h1>{n} × {n} = ...</h1>"
 #         Python multiplies with *
-
+@app.route("/square/<int:n>")
+def square(n):
+    return {n * n}
 # TODO 3: add a link back to the home page in the square page.
 #   Hint: <a href='/'>Home</a>
 
