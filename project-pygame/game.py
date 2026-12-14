@@ -18,7 +18,7 @@ import pygame
 pygame.init()
 WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("My Game")          # TODO: your game's name
+pygame.display.set_caption("Space Shooter")          # TODO: your game's name
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 36)
 big_font = pygame.font.SysFont(None, 80)
@@ -34,9 +34,12 @@ PLAYER_SPEED = 7
 
 def reset_game():
     """Set every game variable back to its starting value (start and restart)."""
-    global player, score
+    global player, score, bullets,rocks, rock_timer
+    rocks = []
+    rock_timer = 0
     player = pygame.Rect(WIDTH // 2 - 25, HEIGHT - 80, 50, 50)
     score = 0
+    bullets = []
     # TODO: reset your own variables here too (list of enemies, lives, timer...)
     # Remember to add their names to the "global" line above.
 
@@ -61,12 +64,32 @@ while running:
             if state in ("start", "game_over"):
                 reset_game()
                 state = "playing"
+            elif state == "playing":
+                bullets.append(
+                    pygame.Rect(player.centerx - 3, player.top, 6, 14)
+                )
         # TEMPORARY: press Q to test the game-over screen. Remove it when you add your own rule.
         if event.type == pygame.KEYDOWN and event.key == pygame.K_q and state == "playing":
             state = "game_over"
 
     # ===== 2. UPDATE =====
     if state == "playing":
+        rock_timer += 1
+
+        if rock_timer >= 45:
+            rock_timer = 0
+            rocks.append(pygame.Rect(random.randint(0, WIDTH - 40), -40, 40, 40))
+
+        for rock in rocks[:]:
+            rock.y += 4
+
+            if rock.top > HEIGHT:
+                rocks.remove(rock)
+                continue
+
+            if player.colliderect(rock):
+                state = "game_over"
+            
         keys = pygame.key.get_pressed()
         if keys[pygame.K_LEFT]:
             player.x -= PLAYER_SPEED
@@ -78,6 +101,19 @@ while running:
             player.y += PLAYER_SPEED
         player.clamp_ip(screen.get_rect())      # stay inside the window
 
+        for bullet in bullets[:]:
+             bullet.y-= 10
+
+             if bullet.bottom < 0:
+                bullets.remove(bullet)
+        
+        for bullet in bullets[:]:
+            for rock in rocks[:]:
+                if bullet.colliderect(rock):
+                    bullets.remove(bullet)
+                    rocks.remove(rock)
+                    score += 1
+                    break
         # TODO: move your objects (falling items, enemies, bullets...)
         # TODO: check collisions with player.colliderect(other_rect)
         # TODO: change the score:  score += 1
@@ -87,12 +123,16 @@ while running:
     screen.fill(BG)
 
     if state == "start":
-        draw_text("MY GAME", big_font, GOLD, 230)              # TODO: your game's name
+        draw_text("Space Shooter", big_font, GOLD, 230)              # TODO: your game's name
         draw_text("Arrow keys to move", font, WHITE, 320)      # TODO: your instructions
         draw_text("Press SPACE to start", font, WHITE, 370)
 
     elif state == "playing":
+        for rock in rocks:
+            pygame.draw.ellipse(screen, (180, 180, 180), rock)
         pygame.draw.rect(screen, PLAYER_COLOR, player, border_radius=8)
+        for bullet in bullets:
+            pygame.draw.rect(screen, GOLD, bullet)
         # TODO: draw your objects here
         screen.blit(font.render(f"Score: {score}", True, WHITE), (10, 10))
 
